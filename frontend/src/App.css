@@ -1,34 +1,77 @@
-.App-logo {
-    height: 40vmin;
-    pointer-events: none;
+/* Stagger animation for list items */
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.animate-fade-in-up {
+  animation: fadeInUp 0.3s ease-out forwards;
 }
 
-@media (prefers-reduced-motion: no-preference) {
-    .App-logo {
-        animation: App-logo-spin infinite 20s linear;
-    }
+/* Contract paper styling */
+.contract-paper {
+  background: white;
+  box-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
+  border: 1px solid hsl(240 6% 90%);
+  border-radius: 0.5rem;
+  padding: 3rem;
+  max-width: 800px;
+  margin: 0 auto;
+  font-family: 'DM Sans', sans-serif;
+  line-height: 1.8;
+}
+.contract-paper h1 {
+  font-family: 'Outfit', sans-serif;
+  font-size: 1.5rem;
+  font-weight: 600;
+  margin-bottom: 1rem;
+  color: hsl(240 10% 3.9%);
+  letter-spacing: -0.025em;
+}
+.contract-paper h2 {
+  font-family: 'Outfit', sans-serif;
+  font-size: 1.125rem;
+  font-weight: 500;
+  margin-top: 1.5rem;
+  margin-bottom: 0.5rem;
+  color: hsl(240 10% 3.9%);
+}
+.contract-paper p {
+  color: hsl(240 4% 30%);
+  margin-bottom: 0.75rem;
 }
 
-.App-header {
-    background-color: #0f0f10;
-    min-height: 100vh;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    font-size: calc(10px + 2vmin);
-    color: white;
+/* Signature canvas */
+.signature-canvas {
+  border: 2px dashed hsl(240 6% 85%);
+  border-radius: 0.5rem;
+  cursor: crosshair;
+  touch-action: none;
+  background: white;
+}
+.signature-canvas:hover {
+  border-color: hsl(243 75% 59%);
 }
 
-.App-link {
-    color: #61dafb;
+/* Active nav link */
+.nav-link.active {
+  background-color: hsl(243 75% 96%);
+  color: hsl(243 75% 59%);
+}
+.nav-link.active svg {
+  color: hsl(243 75% 59%);
 }
 
-@keyframes App-logo-spin {
-    from {
-        transform: rotate(0deg);
-    }
-    to {
-        transform: rotate(360deg);
-    }
+/* Scrollbar styling */
+::-webkit-scrollbar {
+  width: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: hsl(240 6% 85%);
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: hsl(240 6% 70%);
 }
