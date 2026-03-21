@@ -1,12 +1,13 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
-import { ArrowLeft, FileText, Send, Copy, CreditCard, Trash2, ExternalLink } from 'lucide-react';
+import { ArrowLeft, FileText, Send, Copy, CreditCard, Trash2, ExternalLink, Download, Globe } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Separator } from '@/components/ui/separator';
 import { StatusBadge } from '@/components/StatusBadge';
+import { usePolling } from '@/lib/useRealtime';
 import { toast } from 'sonner';
 import api from '@/lib/api';
 
@@ -31,10 +32,27 @@ export default function ClientDetailPage() {
 
   useEffect(() => { fetchData(); }, [fetchData]);
 
+  // Polling for realtime updates
+  usePolling(fetchData, 8000, [id]);
+
   const copySigningLink = (token) => {
     const url = `${window.location.origin}/sign/${token}`;
     navigator.clipboard.writeText(url);
     toast.success('Signing link copied!');
+  };
+
+  const copyPortalLink = async () => {
+    try {
+      const res = await api.get(`/portal/link/${id}`);
+      const url = `${window.location.origin}/portal/${id}/${res.data.token}`;
+      navigator.clipboard.writeText(url);
+      toast.success('Client portal link copied!');
+    } catch { toast.error('Failed to generate portal link'); }
+  };
+
+  const downloadPdf = (contractId) => {
+    const token = localStorage.getItem('auth_token');
+    window.open(`${process.env.REACT_APP_BACKEND_URL}/api/contracts/${contractId}/pdf?token=${token}`, '_blank');
   };
 
   const markContractSent = async (contractId) => {
@@ -104,6 +122,9 @@ export default function ClientDetailPage() {
         </div>
         <div className="flex items-center gap-2">
           <StatusBadge status={client.status} />
+          <Button variant="outline" size="sm" onClick={copyPortalLink} data-testid="portal-link-btn">
+            <Globe size={14} className="mr-1" /> Portal Link
+          </Button>
           <Button variant="outline" size="sm" className="text-rose-600 border-rose-200 hover:bg-rose-50" onClick={deleteClient} data-testid="delete-client-btn">
             <Trash2 size={14} className="mr-1" /> Delete
           </Button>
@@ -179,6 +200,11 @@ export default function ClientDetailPage() {
                             <Button variant="ghost" size="sm" asChild data-testid={`view-contract-btn-${c.id}`}>
                               <a href={`/sign/${c.signing_token}`} target="_blank" rel="noopener noreferrer">
                                 <ExternalLink size={14} className="mr-1" /> View
+                              </a>
+                            </Button>
+                            <Button variant="ghost" size="sm" asChild data-testid={`pdf-btn-${c.id}`}>
+                              <a href={`${process.env.REACT_APP_BACKEND_URL}/api/signing/${c.signing_token}/pdf`} target="_blank" rel="noopener noreferrer">
+                                <Download size={14} className="mr-1" /> PDF
                               </a>
                             </Button>
                             {c.status === 'signed' && client.payment_amount > 0 && (

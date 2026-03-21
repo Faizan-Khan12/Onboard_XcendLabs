@@ -1,4 +1,5 @@
 from fastapi import FastAPI, APIRouter, HTTPException, Request, Depends
+from fastapi.responses import Response
 from dotenv import load_dotenv
 from starlette.middleware.cors import CORSMiddleware
 import os
@@ -6,6 +7,9 @@ import logging
 import uuid
 import secrets
 import json
+import hashlib
+import re
+from io import BytesIO
 from pathlib import Path
 from pydantic import BaseModel, Field
 from typing import List, Optional
@@ -13,6 +17,7 @@ from datetime import datetime, timezone, timedelta
 import bcrypt
 import jwt as pyjwt
 from supabase import create_client
+from fpdf import FPDF
 
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
@@ -177,12 +182,14 @@ def register(data: UserRegister):
     existing = sb.table("team_users").select("id").eq("email", data.email).execute()
     if existing.data:
         raise HTTPException(400, "Email already registered")
+    all_users = sb.table("team_users").select("id", count="exact").execute()
+    role = "admin" if (all_users.count or 0) == 0 else "member"
     uid = str(uuid.uuid4())
     sb.table("team_users").insert({
         "id": uid, "email": data.email, "password_hash": hash_pw(data.password),
-        "name": data.name, "role": "member", "created_at": datetime.now(timezone.utc).isoformat()
+        "name": data.name, "role": role, "created_at": datetime.now(timezone.utc).isoformat()
     }).execute()
-    return {"token": make_token(uid, data.email), "user": {"id": uid, "email": data.email, "name": data.name, "role": "member"}}
+    return {"token": make_token(uid, data.email), "user": {"id": uid, "email": data.email, "name": data.name, "role": role}}
 
 @api.post("/auth/login")
 def login(data: UserLogin):
@@ -468,6 +475,162 @@ def dashboard_metrics(user=Depends(get_current_user)):
 @api.get("/activity-logs")
 def list_activity_logs(user=Depends(get_current_user)):
     return sb.table("activity_logs").select("*").order("created_at", desc=True).limit(50).execute().data
+
+# ---------- ADMIN ----------
+
+def require_admin(user=Depends(get_current_user)):
+    result = sb.table("team_users").select("role").eq("id", user["sub"]).execute()
+    if not result.data or result.data[0]["role"] != "admin":
+        raise HTTPException(403, "Admin access required")
+    return user
+
+ADMIN_TABLES = ["team_users", "clients", "contracts", "signatures", "contract_status_events", "payment_transactions", "notifications", "activity_logs"]
+
+@api.get("/admin/users")
+def admin_list_users(user=Depends(require_admin)):
+    return sb.table("team_users").select("id, email, name, role, created_at").order("created_at", desc=True).execute().data
+
+class RoleUpdate(BaseModel):
+    role: str
+
+@api.put("/admin/users/{user_id}/role")
+def admin_update_role(user_id: str, data: RoleUpdate, user=Depends(require_admin)):
+    if data.role not in ["admin", "member"]:
+        raise HTTPException(400, "Invalid role")
+    sb.table("team_users").update({"role": data.role}).eq("id", user_id).execute()
+    log_activity(user["sub"], "admin_role_changed", "user", user_id, {"new_role": data.role})
+    return {"success": True}
+
+@api.delete("/admin/users/{user_id}")
+def admin_delete_user(user_id: str, user=Depends(require_admin)):
+    if user_id == user["sub"]:
+        raise HTTPException(400, "Cannot delete yourself")
+    sb.table("team_users").delete().eq("id", user_id).execute()
+    log_activity(user["sub"], "admin_user_deleted", "user", user_id, {})
+    return {"success": True}
+
+@api.get("/admin/table/{table_name}")
+def admin_get_table(table_name: str, user=Depends(require_admin)):
+    if table_name not in ADMIN_TABLES:
+        raise HTTPException(400, "Invalid table")
+    return sb.table(table_name).select("*").order("created_at", desc=True).limit(200).execute().data
+
+@api.put("/admin/table/{table_name}/{record_id}")
+async def admin_update_record(table_name: str, record_id: str, request: Request, user=Depends(require_admin)):
+    if table_name not in ADMIN_TABLES:
+        raise HTTPException(400, "Invalid table")
+    data = await request.json()
+    updates = {k: v for k, v in data.items() if k not in ["id", "created_at"]}
+    sb.table(table_name).update(updates).eq("id", record_id).execute()
+    log_activity(user["sub"], "admin_record_updated", table_name, record_id, updates)
+    return {"success": True}
+
+@api.delete("/admin/table/{table_name}/{record_id}")
+def admin_delete_record(table_name: str, record_id: str, user=Depends(require_admin)):
+    if table_name not in ADMIN_TABLES:
+        raise HTTPException(400, "Invalid table")
+    sb.table(table_name).delete().eq("id", record_id).execute()
+    log_activity(user["sub"], "admin_record_deleted", table_name, record_id, {})
+    return {"success": True}
+
+# ---------- CLIENT PORTAL ----------
+
+def generate_portal_token(client_id: str) -> str:
+    return hashlib.sha256(f"{client_id}:{JWT_SECRET}:portal".encode()).hexdigest()[:24]
+
+@api.get("/portal/link/{client_id}")
+def get_portal_link(client_id: str, user=Depends(get_current_user)):
+    token = generate_portal_token(client_id)
+    return {"token": token, "client_id": client_id}
+
+@api.get("/portal/{client_id}/{token}")
+def get_portal_data(client_id: str, token: str):
+    expected = generate_portal_token(client_id)
+    if token != expected:
+        raise HTTPException(403, "Invalid portal link")
+    client = sb.table("clients").select("id, name, email, phone, company_name, onboarding_date, status, created_at").eq("id", client_id).execute()
+    if not client.data:
+        raise HTTPException(404, "Client not found")
+    contracts = sb.table("contracts").select("id, title, status, created_at, signing_token").eq("client_id", client_id).order("created_at", desc=True).execute().data
+    for c in contracts:
+        sig = sb.table("signatures").select("signer_name, signed_at").eq("contract_id", c["id"]).execute()
+        c["signature"] = sig.data[0] if sig.data else None
+    payments = sb.table("payment_transactions").select("id, amount, currency, payment_status, created_at").eq("client_id", client_id).order("created_at", desc=True).execute().data
+    return {"client": client.data[0], "contracts": contracts, "payments": payments}
+
+# ---------- PDF EXPORT ----------
+
+def _strip_html(html):
+    text = re.sub(r'<br\s*/?>', '\n', html)
+    text = re.sub(r'</(p|h[1-6]|div|li)>', '\n', text)
+    text = re.sub(r'<[^>]+>', '', text)
+    text = re.sub(r'&amp;', '&', text)
+    text = re.sub(r'&lt;', '<', text)
+    text = re.sub(r'&gt;', '>', text)
+    text = re.sub(r'&nbsp;', ' ', text)
+    text = re.sub(r'\n{3,}', '\n\n', text)
+    return text.strip()
+
+def _generate_contract_pdf(contract, signature=None):
+    pdf = FPDF()
+    pdf.add_page()
+    pdf.set_auto_page_break(auto=True, margin=25)
+    content_text = _strip_html(contract["content"])
+    lines = content_text.split('\n')
+    for line in lines:
+        stripped = line.strip()
+        if not stripped:
+            pdf.ln(4)
+            continue
+        if stripped.startswith('SERVICE AGREEMENT') or stripped.startswith('1.') or stripped.startswith('2.') or stripped.startswith('3.') or stripped.startswith('4.') or stripped.startswith('5.') or stripped.startswith('6.'):
+            pdf.set_font("Helvetica", "B", 14 if 'SERVICE AGREEMENT' in stripped else 12)
+            pdf.multi_cell(0, 7, stripped)
+            pdf.ln(2)
+        elif stripped.startswith('Parties') or stripped.startswith('Scope') or stripped.startswith('Payment') or stripped.startswith('Term') or stripped.startswith('Confidentiality') or stripped.startswith('Governing') or stripped.startswith('Acceptance'):
+            pdf.set_font("Helvetica", "B", 12)
+            pdf.multi_cell(0, 7, stripped)
+            pdf.ln(2)
+        else:
+            pdf.set_font("Helvetica", "", 10)
+            pdf.multi_cell(0, 6, stripped)
+            pdf.ln(1)
+    if signature:
+        pdf.ln(10)
+        pdf.set_draw_color(200, 200, 200)
+        pdf.line(10, pdf.get_y(), 200, pdf.get_y())
+        pdf.ln(5)
+        pdf.set_font("Helvetica", "B", 11)
+        pdf.cell(0, 7, f"Signed by: {signature.get('signer_name', 'N/A')}", ln=True)
+        pdf.set_font("Helvetica", "", 10)
+        pdf.cell(0, 6, f"Date: {signature.get('signed_at', 'N/A')}", ln=True)
+        if signature.get("signature_type") == "type":
+            pdf.set_font("Courier", "I", 18)
+            pdf.cell(0, 12, signature.get("signature_data", ""), ln=True)
+    pdf.set_font("Helvetica", "I", 8)
+    pdf.set_y(-20)
+    pdf.cell(0, 5, f"Contract ID: {contract['id']} | Status: {contract['status'].upper()}", align="C")
+    return bytes(pdf.output())
+
+@api.get("/contracts/{contract_id}/pdf")
+def export_contract_pdf(contract_id: str, user=Depends(get_current_user)):
+    result = sb.table("contracts").select("*").eq("id", contract_id).execute()
+    if not result.data:
+        raise HTTPException(404, "Contract not found")
+    sig = sb.table("signatures").select("*").eq("contract_id", contract_id).execute()
+    pdf_bytes = _generate_contract_pdf(result.data[0], sig.data[0] if sig.data else None)
+    return Response(content=pdf_bytes, media_type="application/pdf",
+                    headers={"Content-Disposition": f'attachment; filename="contract-{contract_id[:8]}.pdf"'})
+
+@api.get("/signing/{token}/pdf")
+def export_signing_pdf(token: str):
+    result = sb.table("contracts").select("*").eq("signing_token", token).execute()
+    if not result.data:
+        raise HTTPException(404, "Contract not found")
+    contract = result.data[0]
+    sig = sb.table("signatures").select("*").eq("contract_id", contract["id"]).execute()
+    pdf_bytes = _generate_contract_pdf(contract, sig.data[0] if sig.data else None)
+    return Response(content=pdf_bytes, media_type="application/pdf",
+                    headers={"Content-Disposition": f'attachment; filename="contract-{contract["id"][:8]}.pdf"'})
 
 # ---------- APP SETUP ----------
 

@@ -1,106 +1,232 @@
 {
   "summary": {
-    "total_tests": 16,
-    "passed_tests": 16,
+    "total_tests": 37,
+    "passed_tests": 37,
     "success_rate": "100.0%",
-    "timestamp": "2026-03-21T18:37:41.707551"
+    "timestamp": "2026-03-21T19:04:48.756728"
   },
   "results": [
     {
       "test": "Health Check",
       "success": true,
       "details": "Status: 200",
-      "timestamp": "2026-03-21T18:37:33.940354"
+      "timestamp": "2026-03-21T19:04:31.835038"
     },
     {
       "test": "User Login",
       "success": true,
       "details": "Status: 200",
-      "timestamp": "2026-03-21T18:37:34.516741"
+      "timestamp": "2026-03-21T19:04:32.466046"
     },
     {
       "test": "Get Current User",
       "success": true,
       "details": "Status: 200",
-      "timestamp": "2026-03-21T18:37:34.900780"
+      "timestamp": "2026-03-21T19:04:32.817806"
     },
     {
       "test": "Dashboard Metrics",
       "success": true,
       "details": "Status: 200",
-      "timestamp": "2026-03-21T18:37:36.356460"
+      "timestamp": "2026-03-21T19:04:34.323354"
     },
     {
       "test": "Dashboard Metrics Fields",
       "success": true,
       "details": "All required fields present",
-      "timestamp": "2026-03-21T18:37:36.357118"
+      "timestamp": "2026-03-21T19:04:34.323981"
     },
     {
       "test": "Get Clients List",
       "success": true,
       "details": "Status: 200",
-      "timestamp": "2026-03-21T18:37:36.690522"
+      "timestamp": "2026-03-21T19:04:34.688175"
     },
     {
       "test": "Create Client",
       "success": true,
       "details": "Status: 200",
-      "timestamp": "2026-03-21T18:37:38.371989"
+      "timestamp": "2026-03-21T19:04:36.863719"
     },
     {
       "test": "Client Creation Response",
       "success": true,
       "details": "Client and contract created successfully",
-      "timestamp": "2026-03-21T18:37:38.372640"
+      "timestamp": "2026-03-21T19:04:36.864337"
     },
     {
       "test": "Get Client Detail",
       "success": true,
       "details": "Status: 200",
-      "timestamp": "2026-03-21T18:37:39.346301"
+      "timestamp": "2026-03-21T19:04:37.898179"
     },
     {
       "test": "Client Detail Sections",
       "success": true,
       "details": "All required sections present",
-      "timestamp": "2026-03-21T18:37:39.346955"
+      "timestamp": "2026-03-21T19:04:37.898829"
     },
     {
       "test": "Get Notifications",
       "success": true,
       "details": "Status: 200",
-      "timestamp": "2026-03-21T18:37:39.663926"
+      "timestamp": "2026-03-21T19:04:38.249223"
     },
     {
       "test": "Get Unread Count",
       "success": true,
       "details": "Status: 200",
-      "timestamp": "2026-03-21T18:37:39.980189"
+      "timestamp": "2026-03-21T19:04:38.549673"
     },
     {
       "test": "Unread Count Format",
       "success": true,
       "details": "Count field present",
-      "timestamp": "2026-03-21T18:37:39.980834"
+      "timestamp": "2026-03-21T19:04:38.550286"
     },
     {
       "test": "Get Contracts List",
       "success": true,
       "details": "Status: 200",
-      "timestamp": "2026-03-21T18:37:40.323860"
+      "timestamp": "2026-03-21T19:04:38.851522"
+    },
+    {
+      "test": "Admin - Get Users List",
+      "success": true,
+      "details": "Status: 200",
+      "timestamp": "2026-03-21T19:04:39.384475"
+    },
+    {
+      "test": "Admin Users List Fields",
+      "success": true,
+      "details": "All required fields present",
+      "timestamp": "2026-03-21T19:04:39.385080"
+    },
+    {
+      "test": "Admin - Get Users for Role Update",
+      "success": true,
+      "details": "Status: 200",
+      "timestamp": "2026-03-21T19:04:39.887927"
+    },
+    {
+      "test": "Admin - Update User Role",
+      "success": true,
+      "details": "Status: 200",
+      "timestamp": "2026-03-21T19:04:40.596953"
+    },
+    {
+      "test": "Admin - Revert User Role",
+      "success": true,
+      "details": "Status: 200",
+      "timestamp": "2026-03-21T19:04:41.299669"
+    },
+    {
+      "test": "Admin - Get clients Table",
+      "success": true,
+      "details": "Status: 200",
+      "timestamp": "2026-03-21T19:04:41.787826"
+    },
+    {
+      "test": "Admin clients Table Format",
+      "success": true,
+      "details": "Got 4 records",
+      "timestamp": "2026-03-21T19:04:41.788433"
+    },
+    {
+      "test": "Admin - Get contracts Table",
+      "success": true,
+      "details": "Status: 200",
+      "timestamp": "2026-03-21T19:04:42.300103"
+    },
+    {
+      "test": "Admin contracts Table Format",
+      "success": true,
+      "details": "Got 4 records",
+      "timestamp": "2026-03-21T19:04:42.300745"
+    },
+    {
+      "test": "Admin - Get team_users Table",
+      "success": true,
+      "details": "Status: 200",
+      "timestamp": "2026-03-21T19:04:42.827734"
+    },
+    {
+      "test": "Admin team_users Table Format",
+      "success": true,
+      "details": "Got 3 records",
+      "timestamp": "2026-03-21T19:04:42.828371"
+    },
+    {
+      "test": "Admin - Get Clients for Update",
+      "success": true,
+      "details": "Status: 200",
+      "timestamp": "2026-03-21T19:04:43.336345"
+    },
+    {
+      "test": "Admin - Update Client Record",
+      "success": true,
+      "details": "Status: 200",
+      "timestamp": "2026-03-21T19:04:44.007854"
+    },
+    {
+      "test": "Admin - Revert Client Record",
+      "success": true,
+      "details": "Status: 200",
+      "timestamp": "2026-03-21T19:04:44.733848"
+    },
+    {
+      "test": "Portal - Generate Link",
+      "success": true,
+      "details": "Status: 200",
+      "timestamp": "2026-03-21T19:04:44.856767"
+    },
+    {
+      "test": "Portal Link Fields",
+      "success": true,
+      "details": "Token and client_id present",
+      "timestamp": "2026-03-21T19:04:44.857384"
+    },
+    {
+      "test": "Portal - Get Client Data",
+      "success": true,
+      "details": "Status: 200",
+      "timestamp": "2026-03-21T19:04:45.751020"
+    },
+    {
+      "test": "Portal Data Sections",
+      "success": true,
+      "details": "All required sections present",
+      "timestamp": "2026-03-21T19:04:45.751645"
+    },
+    {
+      "test": "PDF - Get Contracts for Export",
+      "success": true,
+      "details": "Status: 200",
+      "timestamp": "2026-03-21T19:04:46.038922"
+    },
+    {
+      "test": "Contract PDF Export",
+      "success": true,
+      "details": "PDF generated (2434 bytes)",
+      "timestamp": "2026-03-21T19:04:46.557544"
+    },
+    {
+      "test": "Signing PDF Export",
+      "success": true,
+      "details": "PDF generated (2434 bytes)",
+      "timestamp": "2026-03-21T19:04:47.047368"
     },
     {
       "test": "Get Signing Contract",
       "success": true,
       "details": "Status: 200",
-      "timestamp": "2026-03-21T18:37:41.706669"
+      "timestamp": "2026-03-21T19:04:48.755843"
     },
     {
       "test": "Signing Contract Fields",
       "success": true,
       "details": "All required fields present",
-      "timestamp": "2026-03-21T18:37:41.707280"
+      "timestamp": "2026-03-21T19:04:48.756456"
     }
   ]
 }

@@ -6,7 +6,7 @@ import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Separator } from '@/components/ui/separator';
-import { CheckCircle, PenLine, Type, Upload, FileText, CreditCard } from 'lucide-react';
+import { CheckCircle, PenLine, Type, Upload, FileText, CreditCard, Download } from 'lucide-react';
 import { toast } from 'sonner';
 import axios from 'axios';
 
@@ -178,6 +178,14 @@ export default function ContractSignPage() {
         </div>
 
         <div className="contract-paper" data-testid="contract-content" dangerouslySetInnerHTML={{ __html: contract.content }} />
+
+        <div className="flex justify-end">
+          <Button variant="outline" size="sm" asChild data-testid="download-pdf-btn">
+            <a href={`${API_URL}/signing/${token}/pdf`} target="_blank" rel="noopener noreferrer">
+              <Download size={14} className="mr-1.5" /> Download PDF
+            </a>
+          </Button>
+        </div>
 
         {signed ? (
           <Card className="border-emerald-200 bg-emerald-50/50 shadow-sm">
