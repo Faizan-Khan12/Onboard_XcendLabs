@@ -1,0 +1,186 @@
+{
+  "design_system": {
+    "identity": {
+      "name": "The Architect's Ledger",
+      "tone": "Precision, Clarity, Trust, Efficiency",
+      "description": "A high-utility internal tool for agency operations. Minimalist Swiss design meets functional density. No clutter, just data and action.",
+      "theme_strategy": "light_mode_default_with_toggle",
+      "principles": [
+        "Data over Decoration: If it doesn't help the user decide, remove it.",
+        "Swiss Precision: Use grids, alignment, and typography to create hierarchy, not shadows.",
+        "The 1px Rule: Use subtle 1px borders to define space instead of heavy backgrounds.",
+        "State Visibility: The status of a contract must be visible from 3 meters away."
+      ]
+    },
+    "typography": {
+      "font_family": {
+        "headings": "Outfit, sans-serif",
+        "body": "DM Sans, sans-serif",
+        "mono": "JetBrains Mono, monospace"
+      },
+      "scale": {
+        "h1": "text-4xl font-semibold tracking-tight leading-tight",
+        "h2": "text-3xl font-medium tracking-tight",
+        "h3": "text-2xl font-medium tracking-tight",
+        "h4": "text-xl font-medium tracking-tight",
+        "body_lg": "text-lg font-normal leading-relaxed",
+        "body_base": "text-base font-normal leading-relaxed",
+        "body_sm": "text-sm font-medium leading-normal",
+        "caption": "text-xs font-medium uppercase tracking-wider text-muted-foreground"
+      },
+      "imports": [
+        "https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;500;700&family=JetBrains+Mono:wght@400;500&family=Outfit:wght@400;500;600;700&display=swap"
+      ]
+    },
+    "colors": {
+      "palette": {
+        "primary": {
+          "base": "indigo-600",
+          "hover": "indigo-700",
+          "foreground": "white",
+          "hex": "#4f46e5"
+        },
+        "secondary": {
+          "base": "zinc-100",
+          "hover": "zinc-200",
+          "foreground": "zinc-900"
+        },
+        "background": {
+          "app": "bg-zinc-50/50",
+          "card": "bg-white",
+          "sidebar": "bg-white/80 backdrop-blur-md"
+        },
+        "status": {
+          "draft": "bg-zinc-100 text-zinc-700 border-zinc-200",
+          "pending": "bg-amber-50 text-amber-700 border-amber-200",
+          "signed": "bg-emerald-50 text-emerald-700 border-emerald-200",
+          "expired": "bg-rose-50 text-rose-700 border-rose-200"
+        },
+        "border": {
+          "default": "border-zinc-200",
+          "active": "border-indigo-500",
+          "subtle": "border-zinc-100"
+        }
+      },
+      "rules": [
+        "No Gradients on Buttons: Use solid, high-contrast colors for primary actions.",
+        "Subtle Surfaces: Use pure white for active cards, slight off-white (zinc-50) for backgrounds.",
+        "Accessible Text: All text must pass WCAG AA. Use Zinc-900 for headings, Zinc-600 for body."
+      ]
+    },
+    "spacing_layout": {
+      "container_padding": "p-6 md:p-8 lg:p-12",
+      "grid_gap": "gap-6",
+      "radius": "rounded-lg",
+      "sidebar_width": "w-64",
+      "max_content_width": "max-w-7xl mx-auto",
+      "modes": {
+        "dashboard": {
+          "type": "bento_grid",
+          "cols": "grid-cols-1 md:grid-cols-3 lg:grid-cols-4",
+          "gap": "gap-6",
+          "strategy": "High Density Mode B: KPIs top, Trends middle, Lists bottom."
+        },
+        "contract_list": {
+          "type": "list_view",
+          "spacing": "space-y-4",
+          "strategy": "Comfortable rows with clear status pills on the right."
+        },
+        "form": {
+          "type": "single_column_focused",
+          "width": "max-w-2xl",
+          "spacing": "space-y-6"
+        }
+      }
+    },
+    "components": {
+      "cards": {
+        "style": "bg-white border border-zinc-200 shadow-sm hover:shadow-md transition-shadow duration-200",
+        "padding": "p-6",
+        "header_style": "flex justify-between items-center mb-4"
+      },
+      "buttons": {
+        "primary": "bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm font-medium h-10 px-4 rounded-md transition-all active:scale-95",
+        "secondary": "bg-white border border-zinc-200 text-zinc-700 hover:bg-zinc-50 font-medium h-10 px-4 rounded-md shadow-sm",
+        "ghost": "text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 h-10 px-4 rounded-md",
+        "danger": "bg-rose-50 text-rose-600 hover:bg-rose-100 border border-rose-200 h-10 px-4 rounded-md"
+      },
+      "inputs": {
+        "base": "h-10 rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-zinc-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50",
+        "label": "text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70 mb-2 block"
+      },
+      "tables": {
+        "header": "h-10 px-4 text-left align-middle font-medium text-zinc-500 [&:has([role=checkbox])]:pr-0",
+        "row": "border-b border-zinc-100 transition-colors hover:bg-zinc-50/50 data-[state=selected]:bg-zinc-100",
+        "cell": "p-4 align-middle [&:has([role=checkbox])]:pr-0 text-sm text-zinc-700"
+      },
+      "badges": {
+        "base": "inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2",
+        "outline": "text-foreground"
+      }
+    },
+    "visual_enhancers": {
+      "shadows": {
+        "card": "shadow-[0_1px_3px_0_rgb(0,0,0,0.1),0_1px_2px_-1px_rgb(0,0,0,0.1)]",
+        "dropdown": "shadow-[0_4px_6px_-1px_rgb(0,0,0,0.1),0_2px_4px_-2px_rgb(0,0,0,0.1)]",
+        "glow": "shadow-[0_0_15px_rgba(79,70,229,0.15)]"
+      },
+      "borders": {
+        "subtle": "border border-zinc-200",
+        "focus": "ring-2 ring-indigo-100 border-indigo-500"
+      },
+      "textures": {
+        "sidebar_noise": "bg-zinc-50/80 backdrop-blur-xl border-r border-zinc-200"
+      }
+    },
+    "motion": {
+      "duration": {
+        "fast": "150ms",
+        "normal": "250ms",
+        "slow": "400ms"
+      },
+      "ease": "ease-out",
+      "patterns": [
+        "Staggered entrance for list items (delay-75, delay-150)",
+        "Scale-95 on button click",
+        "Slide-in from right for side-sheets",
+        "Fade-in for modals"
+      ]
+    },
+    "assets": {
+      "icons": {
+        "library": "lucide-react",
+        "style": "stroke-width={1.5} size={18} or size={20}",
+        "color": "text-zinc-500"
+      },
+      "images": {
+        "avatars": [
+          "https://images.unsplash.com/photo-1592367630481-5b44affba25d?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA1OTN8MHwxfHNlYXJjaHwzfHxwcm9mZXNzaW9uYWwlMjBoZWFkc2hvdCUyMGRpdmVyc2UlMjBtaW5pbWFsaXN0JTIwYmFja2dyb3VuZHxlbnwwfHx8fDE3NzQxMTY1MzF8MA&ixlib=rb-4.1.0&q=85",
+          "https://images.unsplash.com/photo-1659353221237-6a1cfb73fd90?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA1OTN8MHwxfHNlYXJjaHwxfHxwcm9mZXNzaW9uYWwlMjBoZWFkc2hvdCUyMGRpdmVyc2UlMjBtaW5pbWFsaXN0JTIwYmFja2dyb3VuZHxlbnwwfHx8fDE3NzQxMTY1MzF8MA&ixlib=rb-4.1.0&q=85",
+          "https://images.unsplash.com/photo-1720575791688-645c1fe5a53e?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA1OTN8MHwxfHNlYXJjaHwyfHxwcm9mZXNzaW9uYWwlMjBoZWFkc2hvdCUyMGRpdmVyc2UlMjBtaW5pbWFsaXN0JTIwYmFja2dyb3VuZHxlbnwwfHx8fDE3NzQxMTY1MzF8MA&ixlib=rb-4.1.0&q=85",
+          "https://images.unsplash.com/photo-1659353221069-8e3d76706038?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA1OTN8MHwxfHNlYXJjaHw0fHxwcm9mZXNzaW9uYWwlMjBoZWFkc2hvdCUyMGRpdmVyc2UlMjBtaW5pbWFsaXN0JTIwYmFja2dyb3VuZHxlbnwwfHx8fDE3NzQxMTY1MzF8MA&ixlib=rb-4.1.0&q=85"
+        ],
+        "placeholders": {
+          "logo": "Use a simple geometric shape (square or circle) in Indigo-600.",
+          "contract_preview": "Use a skeleton loader with varied line widths to simulate text."
+        }
+      }
+    },
+    "universal_guidelines": [
+      "Avoid 'AI Slop': Do not use generic centered layouts or unstyled HTML.",
+      "Data-Testid: All interactive elements MUST have data-testid attributes (e.g., 'login-submit-btn').",
+      "No Gradients: Use solid colors. Gradients are banned for this professional tool.",
+      "Spacing: Use generous padding. p-8 is the new p-4.",
+      "Contrast: Ensure text is legible. Use Zinc-900 for primary text, Zinc-500 for secondary.",
+      "Feedback: Every action (save, delete, sign) must trigger a toast notification via Sonner."
+    ],
+    "implementation_steps": [
+      "1. Update index.css with Font Imports and Base Variables.",
+      "2. Configure Tailwind with new colors and font families.",
+      "3. Build the Sidebar Layout (App Shell).",
+      "4. Create the Dashboard Grid (Bento style).",
+      "5. Build the Contract List with Status Pills.",
+      "6. Implement the 'Paper' Modal for Contract Signing."
+    ]
+  }
+}
