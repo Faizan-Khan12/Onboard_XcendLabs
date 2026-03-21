@@ -1,0 +1,106 @@
+{
+  "summary": {
+    "total_tests": 16,
+    "passed_tests": 16,
+    "success_rate": "100.0%",
+    "timestamp": "2026-03-21T18:37:41.707551"
+  },
+  "results": [
+    {
+      "test": "Health Check",
+      "success": true,
+      "details": "Status: 200",
+      "timestamp": "2026-03-21T18:37:33.940354"
+    },
+    {
+      "test": "User Login",
+      "success": true,
+      "details": "Status: 200",
+      "timestamp": "2026-03-21T18:37:34.516741"
+    },
+    {
+      "test": "Get Current User",
+      "success": true,
+      "details": "Status: 200",
+      "timestamp": "2026-03-21T18:37:34.900780"
+    },
+    {
+      "test": "Dashboard Metrics",
+      "success": true,
+      "details": "Status: 200",
+      "timestamp": "2026-03-21T18:37:36.356460"
+    },
+    {
+      "test": "Dashboard Metrics Fields",
+      "success": true,
+      "details": "All required fields present",
+      "timestamp": "2026-03-21T18:37:36.357118"
+    },
+    {
+      "test": "Get Clients List",
+      "success": true,
+      "details": "Status: 200",
+      "timestamp": "2026-03-21T18:37:36.690522"
+    },
+    {
+      "test": "Create Client",
+      "success": true,
+      "details": "Status: 200",
+      "timestamp": "2026-03-21T18:37:38.371989"
+    },
+    {
+      "test": "Client Creation Response",
+      "success": true,
+      "details": "Client and contract created successfully",
+      "timestamp": "2026-03-21T18:37:38.372640"
+    },
+    {
+      "test": "Get Client Detail",
+      "success": true,
+      "details": "Status: 200",
+      "timestamp": "2026-03-21T18:37:39.346301"
+    },
+    {
+      "test": "Client Detail Sections",
+      "success": true,
+      "details": "All required sections present",
+      "timestamp": "2026-03-21T18:37:39.346955"
+    },
+    {
+      "test": "Get Notifications",
+      "success": true,
+      "details": "Status: 200",
+      "timestamp": "2026-03-21T18:37:39.663926"
+    },
+    {
+      "test": "Get Unread Count",
+      "success": true,
+      "details": "Status: 200",
+      "timestamp": "2026-03-21T18:37:39.980189"
+    },
+    {
+      "test": "Unread Count Format",
+      "success": true,
+      "details": "Count field present",
+      "timestamp": "2026-03-21T18:37:39.980834"
+    },
+    {
+      "test": "Get Contracts List",
+      "success": true,
+      "details": "Status: 200",
+      "timestamp": "2026-03-21T18:37:40.323860"
+    },
+    {
+      "test": "Get Signing Contract",
+      "success": true,
+      "details": "Status: 200",
+      "timestamp": "2026-03-21T18:37:41.706669"
+    },
+    {
+      "test": "Signing Contract Fields",
+      "success": true,
+      "details": "All required fields present",
+      "timestamp": "2026-03-21T18:37:41.707280"
+    }
+  ]
+}
