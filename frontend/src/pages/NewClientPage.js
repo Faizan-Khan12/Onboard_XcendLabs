@@ -1,6 +1,6 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, BookOpen } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -16,10 +16,15 @@ export default function NewClientPage() {
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
   const [date, setDate] = useState(null);
+  const [templates, setTemplates] = useState([]);
   const [form, setForm] = useState({
     name: '', email: '', phone: '', company_name: '',
-    payment_method: '', payment_amount: '',
+    payment_method: '', payment_amount: '', template_id: '',
   });
+
+  useEffect(() => {
+    api.get('/templates').then(res => setTemplates(res.data)).catch(() => {});
+  }, []);
 
   const set = (field) => (e) => setForm(prev => ({ ...prev, [field]: e.target ? e.target.value : e }));
 
@@ -31,6 +36,7 @@ export default function NewClientPage() {
         ...form,
         payment_amount: form.payment_amount ? parseFloat(form.payment_amount) : null,
         onboarding_date: date ? date.toISOString().split('T')[0] : new Date().toISOString().split('T')[0],
+        template_id: form.template_id || null,
       };
       const res = await api.post('/clients', payload);
       toast.success('Client created! Contract generated automatically.');
@@ -124,6 +130,35 @@ export default function NewClientPage() {
                 placeholder="1000.00"
                 data-testid="payment-amount-input"
               />
+            </div>
+
+            {/* Contract Template */}
+            <div className="space-y-2">
+              <Label className="flex items-center gap-2">
+                <BookOpen size={14} className="text-indigo-500" />
+                Contract Template
+              </Label>
+              <Select
+                value={form.template_id}
+                onValueChange={(v) => setForm(prev => ({ ...prev, template_id: v === '__default__' ? '' : v }))}
+                data-testid="template-select"
+              >
+                <SelectTrigger>
+                  <SelectValue placeholder="Default template" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="__default__">Default template (Service Agreement)</SelectItem>
+                  {templates.map(t => (
+                    <SelectItem key={t.id} value={t.id}>{t.name}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              {templates.length === 0 && (
+                <p className="text-xs text-zinc-400">
+                  No custom templates yet.{' '}
+                  <a href="/templates" className="text-indigo-500 hover:underline">Create one</a>
+                </p>
+              )}
             </div>
 
             <div className="flex gap-3 pt-4">

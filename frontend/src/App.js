@@ -12,6 +12,7 @@ import ContractSignPage from "@/pages/ContractSignPage";
 import PaymentResultPage from "@/pages/PaymentResultPage";
 import AdminPage from "@/pages/AdminPage";
 import ClientPortalPage from "@/pages/ClientPortalPage";
+import TemplatesPage from "@/pages/TemplatesPage";
 
 function ProtectedRoute({ children }) {
   const { user, loading } = useAuth();
@@ -39,6 +40,7 @@ function App() {
                   <Route path="/clients" element={<ClientsPage />} />
                   <Route path="/clients/new" element={<NewClientPage />} />
                   <Route path="/clients/:id" element={<ClientDetailPage />} />
+                  <Route path="/templates" element={<TemplatesPage />} />
                   <Route path="/admin" element={<AdminPage />} />
                 </Routes>
               </AppLayout>

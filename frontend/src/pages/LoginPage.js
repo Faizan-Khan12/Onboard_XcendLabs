@@ -1,11 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/lib/auth-context';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { FileText } from 'lucide-react';
 import { toast } from 'sonner';
 
@@ -13,6 +8,7 @@ export default function LoginPage() {
   const { login, register } = useAuth();
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
+  const [tab, setTab] = useState('login');
 
   const handleLogin = async (e) => {
     e.preventDefault();
@@ -44,67 +40,204 @@ export default function LoginPage() {
     }
   };
 
+  const inputClass = "w-full h-11 px-4 border text-sm focus:outline-none focus:border-[#4f46e5] transition-colors";
+  const labelClass = "block text-[10px] font-semibold uppercase tracking-widest mb-1.5";
+
   return (
-    <div className="min-h-screen bg-zinc-50 flex items-center justify-center p-4" data-testid="login-page">
-      <div className="w-full max-w-md">
-        <div className="flex items-center justify-center gap-2.5 mb-8">
-          <div className="w-10 h-10 rounded-xl bg-indigo-600 flex items-center justify-center">
-            <FileText size={20} className="text-white" />
+    <div
+      className="min-h-screen flex items-center justify-center p-4"
+      style={{ background: 'var(--c-bg)' }}
+      data-testid="login-page"
+    >
+      <div className="w-full max-w-[440px]">
+        <div
+          className="border border-[var(--c-border)]"
+          style={{ background: 'var(--c-surface)' }}
+        >
+          {/* Logo */}
+          <div className="px-10 pt-10 pb-6 border-b border-[var(--c-border)]">
+            <div className="flex items-center gap-3 mb-2">
+              <div className="w-9 h-9 bg-[#4f46e5] flex items-center justify-center shrink-0">
+                <FileText size={18} className="text-white" />
+              </div>
+              <span className="text-xl font-semibold text-[var(--c-primary)]" style={{ fontFamily: 'Playfair Display, serif' }}>
+                ClientFlow
+              </span>
+            </div>
+            <p className="text-xs text-[var(--c-tertiary)]" style={{ fontFamily: 'Manrope, sans-serif' }}>
+              Agency Operations Platform
+            </p>
           </div>
-          <span className="text-2xl font-semibold tracking-tight text-zinc-900" style={{ fontFamily: 'Outfit, sans-serif' }}>
-            ClientFlow
-          </span>
+
+          {/* Tabs */}
+          <div className="flex border-b border-[var(--c-border)]">
+            <button
+              onClick={() => setTab('login')}
+              data-testid="login-tab"
+              className={`flex-1 py-3 text-xs font-semibold transition-colors ${
+                tab === 'login' ? 'bg-[#4f46e5] text-white' : 'text-[var(--c-tertiary)] hover:text-[var(--c-primary)]'
+              }`}
+              style={{ fontFamily: 'Manrope, sans-serif' }}
+            >
+              Sign In
+            </button>
+            <button
+              onClick={() => setTab('register')}
+              data-testid="register-tab"
+              className={`flex-1 py-3 text-xs font-semibold transition-colors border-l border-[var(--c-border)] ${
+                tab === 'register' ? 'bg-[#4f46e5] text-white' : 'text-[var(--c-tertiary)] hover:text-[var(--c-primary)]'
+              }`}
+              style={{ fontFamily: 'Manrope, sans-serif' }}
+            >
+              Register
+            </button>
+          </div>
+
+          {/* Form */}
+          <div className="px-10 py-8">
+            {tab === 'login' ? (
+              <form onSubmit={handleLogin} className="space-y-5">
+                <div className="mb-6">
+                  <h2 className="text-2xl font-normal text-[var(--c-primary)]" style={{ fontFamily: 'Playfair Display, serif' }}>
+                    Welcome back
+                  </h2>
+                  <p className="text-xs text-[var(--c-secondary)] mt-1" style={{ fontFamily: 'Manrope, sans-serif' }}>
+                    Sign in to your team account
+                  </p>
+                </div>
+                <div>
+                  <label
+                    className={labelClass}
+                    style={{ fontFamily: 'Manrope, sans-serif', color: 'var(--c-tertiary)' }}
+                  >Email</label>
+                  <input
+                    name="email"
+                    type="email"
+                    placeholder="team@agency.com"
+                    required
+                    data-testid="login-email-input"
+                    className={inputClass}
+                    style={{
+                      background: 'var(--c-surface-input)',
+                      borderColor: 'var(--c-border)',
+                      color: 'var(--c-primary)',
+                      fontFamily: 'Manrope, sans-serif',
+                    }}
+                  />
+                </div>
+                <div>
+                  <label
+                    className={labelClass}
+                    style={{ fontFamily: 'Manrope, sans-serif', color: 'var(--c-tertiary)' }}
+                  >Password</label>
+                  <input
+                    name="password"
+                    type="password"
+                    placeholder="Enter password"
+                    required
+                    data-testid="login-password-input"
+                    className={inputClass}
+                    style={{
+                      background: 'var(--c-surface-input)',
+                      borderColor: 'var(--c-border)',
+                      color: 'var(--c-primary)',
+                      fontFamily: 'Manrope, sans-serif',
+                    }}
+                  />
+                </div>
+                <button
+                  type="submit"
+                  disabled={loading}
+                  data-testid="login-submit-btn"
+                  className="w-full h-12 bg-[#4f46e5] hover:bg-[#4338ca] text-white text-sm font-semibold transition-colors disabled:opacity-50 mt-2"
+                  style={{ fontFamily: 'Manrope, sans-serif' }}
+                >
+                  {loading ? 'Signing in...' : 'Sign In'}
+                </button>
+              </form>
+            ) : (
+              <form onSubmit={handleRegister} className="space-y-5">
+                <div className="mb-6">
+                  <h2 className="text-2xl font-normal text-[var(--c-primary)]" style={{ fontFamily: 'Playfair Display, serif' }}>
+                    Create account
+                  </h2>
+                  <p className="text-xs text-[var(--c-secondary)] mt-1" style={{ fontFamily: 'Manrope, sans-serif' }}>
+                    Join your team on ClientFlow
+                  </p>
+                </div>
+                <div>
+                  <label
+                    className={labelClass}
+                    style={{ fontFamily: 'Manrope, sans-serif', color: 'var(--c-tertiary)' }}
+                  >Full Name</label>
+                  <input
+                    name="name"
+                    placeholder="Jane Smith"
+                    required
+                    data-testid="register-name-input"
+                    className={inputClass}
+                    style={{
+                      background: 'var(--c-surface-input)',
+                      borderColor: 'var(--c-border)',
+                      color: 'var(--c-primary)',
+                      fontFamily: 'Manrope, sans-serif',
+                    }}
+                  />
+                </div>
+                <div>
+                  <label
+                    className={labelClass}
+                    style={{ fontFamily: 'Manrope, sans-serif', color: 'var(--c-tertiary)' }}
+                  >Email</label>
+                  <input
+                    name="email"
+                    type="email"
+                    placeholder="team@agency.com"
+                    required
+                    data-testid="register-email-input"
+                    className={inputClass}
+                    style={{
+                      background: 'var(--c-surface-input)',
+                      borderColor: 'var(--c-border)',
+                      color: 'var(--c-primary)',
+                      fontFamily: 'Manrope, sans-serif',
+                    }}
+                  />
+                </div>
+                <div>
+                  <label
+                    className={labelClass}
+                    style={{ fontFamily: 'Manrope, sans-serif', color: 'var(--c-tertiary)' }}
+                  >Password</label>
+                  <input
+                    name="password"
+                    type="password"
+                    placeholder="Min 6 characters"
+                    required
+                    minLength={6}
+                    data-testid="register-password-input"
+                    className={inputClass}
+                    style={{
+                      background: 'var(--c-surface-input)',
+                      borderColor: 'var(--c-border)',
+                      color: 'var(--c-primary)',
+                      fontFamily: 'Manrope, sans-serif',
+                    }}
+                  />
+                </div>
+                <button
+                  type="submit"
+                  disabled={loading}
+                  data-testid="register-submit-btn"
+                  className="w-full h-12 bg-[#4f46e5] hover:bg-[#4338ca] text-white text-sm font-semibold transition-colors disabled:opacity-50 mt-2"
+                  style={{ fontFamily: 'Manrope, sans-serif' }}
+                >
+                  {loading ? 'Creating account...' : 'Create Account'}
+                </button>
+              </form>
+            )}
+          </div>
         </div>
-        <Card className="border-zinc-200 shadow-sm">
-          <Tabs defaultValue="login">
-            <CardHeader className="pb-2">
-              <TabsList className="grid w-full grid-cols-2">
-                <TabsTrigger value="login" data-testid="login-tab">Sign In</TabsTrigger>
-                <TabsTrigger value="register" data-testid="register-tab">Register</TabsTrigger>
-              </TabsList>
-            </CardHeader>
-            <CardContent className="pt-4">
-              <TabsContent value="login">
-                <form onSubmit={handleLogin} className="space-y-4">
-                  <CardTitle className="text-xl">Welcome back</CardTitle>
-                  <CardDescription>Sign in to your team account</CardDescription>
-                  <div className="space-y-2">
-                    <Label htmlFor="login-email">Email</Label>
-                    <Input id="login-email" name="email" type="email" placeholder="team@agency.com" required data-testid="login-email-input" />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="login-password">Password</Label>
-                    <Input id="login-password" name="password" type="password" placeholder="Enter password" required data-testid="login-password-input" />
-                  </div>
-                  <Button type="submit" className="w-full bg-indigo-600 hover:bg-indigo-700" disabled={loading} data-testid="login-submit-btn">
-                    {loading ? 'Signing in...' : 'Sign In'}
-                  </Button>
-                </form>
-              </TabsContent>
-              <TabsContent value="register">
-                <form onSubmit={handleRegister} className="space-y-4">
-                  <CardTitle className="text-xl">Create account</CardTitle>
-                  <CardDescription>Join your team on ClientFlow</CardDescription>
-                  <div className="space-y-2">
-                    <Label htmlFor="reg-name">Full Name</Label>
-                    <Input id="reg-name" name="name" placeholder="Jane Smith" required data-testid="register-name-input" />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="reg-email">Email</Label>
-                    <Input id="reg-email" name="email" type="email" placeholder="team@agency.com" required data-testid="register-email-input" />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="reg-password">Password</Label>
-                    <Input id="reg-password" name="password" type="password" placeholder="Min 6 characters" required minLength={6} data-testid="register-password-input" />
-                  </div>
-                  <Button type="submit" className="w-full bg-indigo-600 hover:bg-indigo-700" disabled={loading} data-testid="register-submit-btn">
-                    {loading ? 'Creating account...' : 'Create Account'}
-                  </Button>
-                </form>
-              </TabsContent>
-            </CardContent>
-          </Tabs>
-        </Card>
       </div>
     </div>
   );

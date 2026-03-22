@@ -16,6 +16,7 @@ from typing import List, Optional
 from datetime import datetime, timezone, timedelta
 import bcrypt
 import jwt as pyjwt
+import base64 as b64lib
 from supabase import create_client
 from fpdf import FPDF
 
@@ -56,6 +57,17 @@ class ClientCreate(BaseModel):
     onboarding_date: Optional[str] = None
     payment_method: Optional[str] = None
     payment_amount: Optional[float] = None
+    template_id: Optional[str] = None
+
+class TemplateCreate(BaseModel):
+    name: str
+    description: Optional[str] = None
+    content: str
+
+class TemplateUpdate(BaseModel):
+    name: Optional[str] = None
+    description: Optional[str] = None
+    content: Optional[str] = None
 
 class ClientUpdate(BaseModel):
     name: Optional[str] = None
@@ -157,6 +169,24 @@ def generate_contract_html(client_data, onboarding_date):
 <h2>6. Acceptance</h2>
 <p>By signing below, both parties acknowledge and agree to the terms outlined in this Agreement.</p>"""
 
+def apply_template(content: str, client_data, date_str: str) -> str:
+    amount = f"${client_data.payment_amount:.2f} USD" if client_data.payment_amount else "$0.00 USD"
+    company = client_data.company_name or ""
+    replacements = {
+        "{{client_name}}": client_data.name,
+        "{{client_email}}": client_data.email,
+        "{{client_company}}": company,
+        "{{company}}": company,
+        "{{payment_amount}}": amount,
+        "{{amount}}": amount,
+        "{{date}}": date_str,
+        "{{onboarding_date}}": date_str,
+    }
+    result = content
+    for key, val in replacements.items():
+        result = result.replace(key, val or "")
+    return result
+
 # ---------- MIGRATION SQL ----------
 
 MIGRATION_SQL = open(ROOT_DIR / 'migration.sql').read()
@@ -236,7 +266,14 @@ def create_client(data: ClientCreate, user=Depends(get_current_user)):
     # Auto-generate contract
     contract_id = str(uuid.uuid4())
     token = secrets.token_urlsafe(32)
-    content = generate_contract_html(data, data.onboarding_date or now[:10])
+    if data.template_id:
+        tmpl_result = sb.table("contract_templates").select("content").eq("id", data.template_id).execute()
+        if tmpl_result.data:
+            content = apply_template(tmpl_result.data[0]["content"], data, data.onboarding_date or now[:10])
+        else:
+            content = generate_contract_html(data, data.onboarding_date or now[:10])
+    else:
+        content = generate_contract_html(data, data.onboarding_date or now[:10])
     contract = {
         "id": contract_id, "client_id": cid, "title": f"Service Agreement - {data.name}",
         "content": content, "status": "draft", "signing_token": token,
@@ -606,6 +643,18 @@ def _generate_contract_pdf(contract, signature=None):
         if signature.get("signature_type") == "type":
             pdf.set_font("Courier", "I", 18)
             pdf.cell(0, 12, signature.get("signature_data", ""), ln=True)
+        elif signature.get("signature_type") in ("draw", "upload"):
+            sig_data = signature.get("signature_data", "")
+            if sig_data.startswith("data:image"):
+                try:
+                    _, encoded = sig_data.split(",", 1)
+                    img_bytes = b64lib.b64decode(encoded)
+                    img_io = BytesIO(img_bytes)
+                    y_pos = pdf.get_y()
+                    pdf.image(img_io, x=10, y=y_pos, w=80)
+                    pdf.ln(35)
+                except Exception:
+                    pdf.cell(0, 6, "[Signature Image]", ln=True)
     pdf.set_font("Helvetica", "I", 8)
     pdf.set_y(-20)
     pdf.cell(0, 5, f"Contract ID: {contract['id']} | Status: {contract['status'].upper()}", align="C")
@@ -631,6 +680,47 @@ def export_signing_pdf(token: str):
     pdf_bytes = _generate_contract_pdf(contract, sig.data[0] if sig.data else None)
     return Response(content=pdf_bytes, media_type="application/pdf",
                     headers={"Content-Disposition": f'attachment; filename="contract-{contract["id"][:8]}.pdf"'})
+
+# ---------- CONTRACT TEMPLATES ----------
+
+@api.get("/templates")
+def list_templates(user=Depends(get_current_user)):
+    return sb.table("contract_templates").select("*").order("created_at", desc=True).execute().data
+
+@api.post("/templates")
+def create_template(data: TemplateCreate, user=Depends(get_current_user)):
+    tid = str(uuid.uuid4())
+    now = datetime.now(timezone.utc).isoformat()
+    tmpl = {
+        "id": tid, "name": data.name, "description": data.description,
+        "content": data.content, "created_by": user["sub"],
+        "created_at": now, "updated_at": now
+    }
+    sb.table("contract_templates").insert(tmpl).execute()
+    log_activity(user["sub"], "template_created", "template", tid, {"name": data.name})
+    return tmpl
+
+@api.get("/templates/{template_id}")
+def get_template(template_id: str, user=Depends(get_current_user)):
+    result = sb.table("contract_templates").select("*").eq("id", template_id).execute()
+    if not result.data:
+        raise HTTPException(404, "Template not found")
+    return result.data[0]
+
+@api.put("/templates/{template_id}")
+def update_template(template_id: str, data: TemplateUpdate, user=Depends(get_current_user)):
+    now = datetime.now(timezone.utc).isoformat()
+    updates = {k: v for k, v in data.dict().items() if v is not None}
+    updates["updated_at"] = now
+    result = sb.table("contract_templates").update(updates).eq("id", template_id).execute()
+    if not result.data:
+        raise HTTPException(404, "Template not found")
+    return result.data[0]
+
+@api.delete("/templates/{template_id}")
+def delete_template(template_id: str, user=Depends(get_current_user)):
+    sb.table("contract_templates").delete().eq("id", template_id).execute()
+    return {"ok": True}
 
 # ---------- APP SETUP ----------
 

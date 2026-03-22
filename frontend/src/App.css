@@ -61,6 +61,34 @@
   color: hsl(243 75% 59%);
 }
 
+/* Template HTML preview */
+.template-preview h1 {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.4rem;
+  font-weight: 600;
+  margin-bottom: 1rem;
+  color: var(--c-primary);
+}
+.template-preview h2 {
+  font-family: 'Manrope', sans-serif;
+  font-size: 1rem;
+  font-weight: 600;
+  margin-top: 1.25rem;
+  margin-bottom: 0.5rem;
+  color: var(--c-primary);
+}
+.template-preview p {
+  font-family: 'Manrope', sans-serif;
+  font-size: 0.875rem;
+  line-height: 1.7;
+  color: var(--c-secondary);
+  margin-bottom: 0.75rem;
+}
+.template-preview strong {
+  color: var(--c-primary);
+  font-weight: 600;
+}
+
 /* Scrollbar styling */
 ::-webkit-scrollbar {
   width: 6px;

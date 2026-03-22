@@ -6,7 +6,7 @@ import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Separator } from '@/components/ui/separator';
-import { CheckCircle, PenLine, Type, Upload, FileText, CreditCard, Download } from 'lucide-react';
+import { CheckCircle, PenLine, Type, Upload, FileText, CreditCard, Download, X } from 'lucide-react';
 import { toast } from 'sonner';
 import axios from 'axios';
 
@@ -23,8 +23,10 @@ export default function ContractSignPage() {
   const [signerName, setSignerName] = useState('');
   const [signerEmail, setSignerEmail] = useState('');
   const [paymentLoading, setPaymentLoading] = useState(false);
+  const [uploadedSig, setUploadedSig] = useState(null); // base64 data URL
   const canvasRef = useRef(null);
   const isDrawingRef = useRef(false);
+  const fileInputRef = useRef(null);
 
   const fetchContract = useCallback(async () => {
     try {
@@ -44,7 +46,7 @@ export default function ContractSignPage() {
 
   useEffect(() => { fetchContract(); }, [fetchContract]);
 
-  // Canvas drawing
+  // Canvas drawing setup
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
@@ -95,12 +97,36 @@ export default function ContractSignPage() {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
   };
 
+  const handleFileUpload = (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (!file.type.startsWith('image/')) {
+      toast.error('Please upload an image file (PNG, JPG, etc.)');
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      toast.error('Image must be under 5MB');
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = (ev) => setUploadedSig(ev.target.result);
+    reader.readAsDataURL(file);
+  };
+
+  const clearUpload = () => {
+    setUploadedSig(null);
+    if (fileInputRef.current) fileInputRef.current.value = '';
+  };
+
   const handleSign = async () => {
     if (!signerName || !signerEmail) {
       toast.error('Please fill in your name and email');
       return;
     }
+
     let sigData = '';
+    let sigType = sigMethod;
+
     if (sigMethod === 'draw') {
       sigData = canvasRef.current?.toDataURL('image/png') || '';
       if (!sigData || sigData === 'data:,') {
@@ -113,12 +139,18 @@ export default function ContractSignPage() {
         return;
       }
       sigData = typedName;
+    } else if (sigMethod === 'upload') {
+      if (!uploadedSig) {
+        toast.error('Please upload a signature image');
+        return;
+      }
+      sigData = uploadedSig;
     }
 
     setSigning(true);
     try {
       await axios.post(`${API_URL}/signing/${token}/sign`, {
-        signature_type: sigMethod,
+        signature_type: sigType,
         signature_data: sigData,
         signer_name: signerName,
         signer_email: signerEmail,
@@ -230,10 +262,17 @@ export default function ContractSignPage() {
 
               <Separator />
 
-              <Tabs value={sigMethod} onValueChange={setSigMethod}>
-                <TabsList className="grid w-full grid-cols-2">
-                  <TabsTrigger value="draw" data-testid="draw-tab"><PenLine size={14} className="mr-2" />Draw</TabsTrigger>
-                  <TabsTrigger value="type" data-testid="type-tab"><Type size={14} className="mr-2" />Type</TabsTrigger>
+              <Tabs value={sigMethod} onValueChange={v => { setSigMethod(v); }}>
+                <TabsList className="grid w-full grid-cols-3">
+                  <TabsTrigger value="draw" data-testid="draw-tab">
+                    <PenLine size={14} className="mr-2" />Draw
+                  </TabsTrigger>
+                  <TabsTrigger value="type" data-testid="type-tab">
+                    <Type size={14} className="mr-2" />Type
+                  </TabsTrigger>
+                  <TabsTrigger value="upload" data-testid="upload-tab">
+                    <Upload size={14} className="mr-2" />Upload
+                  </TabsTrigger>
                 </TabsList>
 
                 <TabsContent value="draw" className="mt-4 space-y-3">
@@ -265,6 +304,45 @@ export default function ContractSignPage() {
                   {typedName && (
                     <div className="mt-3 p-4 bg-zinc-50 rounded-lg border border-zinc-200 text-center">
                       <span className="text-2xl text-zinc-800" style={{ fontFamily: 'cursive' }}>{typedName}</span>
+                    </div>
+                  )}
+                </TabsContent>
+
+                <TabsContent value="upload" className="mt-4 space-y-3">
+                  <p className="text-sm text-zinc-500">Upload an image of your handwritten signature (PNG, JPG — max 5MB).</p>
+
+                  {!uploadedSig ? (
+                    <label
+                      className="flex flex-col items-center justify-center w-full h-36 border-2 border-dashed border-zinc-300 rounded-lg cursor-pointer bg-zinc-50 hover:bg-zinc-100 transition-colors"
+                      data-testid="signature-upload-area"
+                    >
+                      <Upload size={24} className="text-zinc-400 mb-2" />
+                      <span className="text-sm text-zinc-500 font-medium">Click to upload signature</span>
+                      <span className="text-xs text-zinc-400 mt-1">PNG, JPG, GIF up to 5MB</span>
+                      <input
+                        ref={fileInputRef}
+                        type="file"
+                        accept="image/*"
+                        className="hidden"
+                        onChange={handleFileUpload}
+                        data-testid="signature-file-input"
+                      />
+                    </label>
+                  ) : (
+                    <div className="relative border border-zinc-200 rounded-lg overflow-hidden bg-white p-4">
+                      <img
+                        src={uploadedSig}
+                        alt="Uploaded signature"
+                        className="max-h-32 mx-auto object-contain"
+                        data-testid="uploaded-signature-preview"
+                      />
+                      <button
+                        onClick={clearUpload}
+                        className="absolute top-2 right-2 p-1 rounded-full bg-zinc-100 hover:bg-zinc-200 transition-colors"
+                        data-testid="clear-upload-btn"
+                      >
+                        <X size={14} className="text-zinc-600" />
+                      </button>
                     </div>
                   )}
                 </TabsContent>
