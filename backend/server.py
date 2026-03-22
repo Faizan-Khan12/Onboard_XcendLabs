@@ -27,7 +27,7 @@ load_dotenv(ROOT_DIR / '.env')
 SUPABASE_URL = os.environ.get('SUPABASE_URL')
 SUPABASE_SERVICE_KEY = os.environ.get('SUPABASE_SERVICE_KEY')
 JWT_SECRET = os.environ.get('JWT_SECRET', 'fallback-secret')
-STRIPE_API_KEY = os.environ.get('STRIPE_API_KEY', 'sk_test_emergent')
+# STRIPE_API_KEY intentionally removed — Stripe integration pending re-implementation
 
 # Supabase client
 sb = create_client(SUPABASE_URL, SUPABASE_SERVICE_KEY)
@@ -395,76 +395,28 @@ def sign_contract(token: str, data: SignatureSubmit, request: Request):
 
 @api.post("/payments/checkout")
 async def create_checkout(data: PaymentCheckout, request: Request, user=Depends(get_current_user)):
-    from emergentintegrations.payments.stripe.checkout import StripeCheckout, CheckoutSessionRequest
-    client_result = sb.table("clients").select("*").eq("id", data.client_id).execute()
-    if not client_result.data:
-        raise HTTPException(404, "Client not found")
-    client = client_result.data[0]
-    amount = float(client.get("payment_amount") or 0)
-    if amount <= 0:
-        raise HTTPException(400, "No payment amount set for this client")
-
-    host_url = str(request.base_url).rstrip("/")
-    webhook_url = f"{host_url}/api/webhook/stripe"
-    stripe_checkout = StripeCheckout(api_key=STRIPE_API_KEY, webhook_url=webhook_url)
-
-    success_url = f"{data.origin_url}/payment/success?session_id={{CHECKOUT_SESSION_ID}}"
-    cancel_url = f"{data.origin_url}/payment/cancel"
-
-    checkout_req = CheckoutSessionRequest(
-        amount=amount, currency="usd",
-        success_url=success_url, cancel_url=cancel_url,
-        metadata={"client_id": data.client_id, "contract_id": data.contract_id, "user_id": user["sub"]}
-    )
-    session = await stripe_checkout.create_checkout_session(checkout_req)
-
-    now = datetime.now(timezone.utc).isoformat()
-    sb.table("payment_transactions").insert({
-        "id": str(uuid.uuid4()), "client_id": data.client_id, "contract_id": data.contract_id,
-        "amount": amount, "currency": "usd", "status": "pending", "payment_status": "initiated",
-        "stripe_session_id": session.session_id,
-        "metadata": {"user_id": user["sub"]}, "created_at": now, "updated_at": now
-    }).execute()
-    log_activity(user["sub"], "payment_initiated", "payment", data.client_id, {"amount": amount})
-    return {"url": session.url, "session_id": session.session_id}
+    # Stripe integration pending re-implementation with direct Stripe SDK
+    raise HTTPException(503, "Payment processing is not available yet")
 
 @api.get("/payments/status/{session_id}")
-async def payment_status(session_id: str, request: Request):
-    from emergentintegrations.payments.stripe.checkout import StripeCheckout
-    host_url = str(request.base_url).rstrip("/")
-    webhook_url = f"{host_url}/api/webhook/stripe"
-    stripe_checkout = StripeCheckout(api_key=STRIPE_API_KEY, webhook_url=webhook_url)
-    status = await stripe_checkout.get_checkout_status(session_id)
-    now = datetime.now(timezone.utc).isoformat()
+async def payment_status(session_id: str):
+    # Stripe integration pending re-implementation with direct Stripe SDK
     tx = sb.table("payment_transactions").select("*").eq("stripe_session_id", session_id).execute()
-    if tx.data and tx.data[0]["payment_status"] != status.payment_status:
-        sb.table("payment_transactions").update({
-            "status": status.status, "payment_status": status.payment_status, "updated_at": now
-        }).eq("stripe_session_id", session_id).execute()
-        if status.payment_status == "paid":
-            notify_all_users("Payment received", f"Payment of ${status.amount_total/100:.2f} received", "success", "payment", session_id)
-    return {"status": status.status, "payment_status": status.payment_status,
-            "amount_total": status.amount_total, "currency": status.currency}
+    if not tx.data:
+        raise HTTPException(404, "Payment transaction not found")
+    row = tx.data[0]
+    return {
+        "status": row.get("status"),
+        "payment_status": row.get("payment_status"),
+        "amount_total": row.get("amount"),
+        "currency": row.get("currency"),
+    }
 
 @api.post("/webhook/stripe")
 async def stripe_webhook(request: Request):
-    from emergentintegrations.payments.stripe.checkout import StripeCheckout
-    host_url = str(request.base_url).rstrip("/")
-    webhook_url = f"{host_url}/api/webhook/stripe"
-    stripe_checkout = StripeCheckout(api_key=STRIPE_API_KEY, webhook_url=webhook_url)
-    body = await request.body()
-    sig = request.headers.get("Stripe-Signature")
-    try:
-        event = await stripe_checkout.handle_webhook(body, sig)
-        now = datetime.now(timezone.utc).isoformat()
-        if event.session_id:
-            sb.table("payment_transactions").update({
-                "status": event.event_type, "payment_status": event.payment_status, "updated_at": now
-            }).eq("stripe_session_id", event.session_id).execute()
-        return {"received": True}
-    except Exception as e:
-        logger.error(f"Webhook error: {e}")
-        return {"received": False, "error": str(e)}
+    # Stripe integration pending re-implementation with direct Stripe SDK
+    logger.warning("Stripe webhook received but handler is not implemented")
+    return {"received": False, "error": "Stripe webhook handler not implemented"}
 
 # ---------- NOTIFICATIONS ----------
 
